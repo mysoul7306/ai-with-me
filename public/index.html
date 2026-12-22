@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI with Me</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta http-equiv="refresh" content="10800">
+<link rel="stylesheet" href="/fonts/local-fonts.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="clock" id="header-clock">--:--:--</div>
+    <h1 id="main-title">AI with Me</h1>
+    <div class="subtitle" id="subtitle"></div>
+    <div class="date" id="header-meta" data-loading>loading...</div>
+  </div>
+
+  <!-- AI TODAY (mood) -->
+  <div class="mood-section" id="mood-section" style="display:none;">
+    <div class="mood-card">
+      <div class="mood-emoji" id="mood-emoji" aria-hidden="true">🌙</div>
+      <div class="mood-body">
+        <div class="mood-header">
+          <span class="mood-label" id="section-ai-today">AI Today</span>
+          <span class="mood-tag" id="mood-tag"></span>
+          <span class="section-meta" id="mood-meta"></span>
+        </div>
+        <div class="mood-note" id="mood-note"></div>
+        <div class="mood-adjustment is-empty" id="mood-adjustment">
+          <span class="mood-adjustment-label" id="mood-adjustment-label"></span>
+          <span class="mood-adjustment-text" id="mood-adjustment-text"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THROUGH MY EYES (profile) -->
+  <div class="profile-section">
+    <div class="section-title" id="section-through-my-eyes"><span class="icon" aria-hidden="true">👤</span> <span class="section-title-text">Through My Eyes</span> <span class="section-meta" id="profile-meta"></span></div>
+    <div class="profile-card">
+      <div class="avatar-area">
+        <div class="avatar-orbit" id="avatar-orbit">
+          <div class="avatar">
+            <span id="avatar-emoji"></span>
+          </div>
+        </div>
+        <div class="avatar-name" id="user-name"></div>
+        <div class="avatar-role" id="user-role"></div>
+      </div>
+      <div id="profile-traits" class="profile-traits" data-loading>loading...</div>
+    </div>
+  </div>
+
+  <!-- RELATIONSHIP -->
+  <div class="relationship-section">
+    <div class="section-title" id="section-ai-with-me"><span class="icon" aria-hidden="true">🔗</span> <span class="section-title-text">AI With Me</span> <span class="section-meta" id="relationship-meta"></span></div>
+
+    <div class="relationship-visual">
+      <div class="entity-bubble ai">
+        <span class="emoji" aria-hidden="true">✦</span>
+        <span class="entity-name" id="narrator-name">AI</span>
+      </div>
+      <div class="connection">
+        <div class="connection-line rel-ai-line"><span class="arrow" aria-hidden="true">→</span> <span id="rel-ai-text" data-loading>loading...</span></div>
+        <div class="connection-line rel-user-line"><span id="rel-user-text" data-loading>loading...</span> <span class="arrow" aria-hidden="true">←</span></div>
+        <div class="connection-label" id="rel-bond" data-loading>loading...</div>
+      </div>
+      <div class="entity-bubble user">
+        <span class="emoji" aria-hidden="true">🧑‍💻</span>
+        <span class="entity-name"></span>
+      </div>
+    </div>
+
+    <div id="keywords" class="keywords" data-loading>loading...</div>
+  </div>
+
+  <!-- PHILOSOPHY -->
+  <div class="philosophy-section">
+    <div class="section-title" id="section-our-philosophy"><span class="icon" aria-hidden="true">💡</span> <span class="section-title-text">Our Philosophy</span> <span class="section-meta" id="philosophy-meta"></span></div>
+    <div class="philosophy-banner">
+      <div class="big-quote" id="phil-quote" data-loading>loading...</div>
+      <div class="explanation" id="phil-explanation"></div>
+    </div>
+  </div>
+
+  <!-- JOURNEY TIMELINE -->
+  <div class="timeline-section">
+    <div class="section-title" id="section-our-journey"><span class="icon" aria-hidden="true">📅</span> <span class="section-title-text">Our Journey</span> <span class="section-meta" id="journey-meta"></span></div>
+    <!-- The filter narrows History only, so it stands below the weekly card. -->
+    <div class="timeline">
+      <div id="journey-weekly"></div>
+      <div id="agent-filter" class="agent-filter" role="group" hidden></div>
+      <div id="journey-timeline" data-loading>loading...</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-section">
+    <div class="section-title" id="section-our-milestones"><span class="icon" aria-hidden="true">📊</span> <span class="section-title-text">Our Milestones</span></div>
+    <div id="stats-grid" class="stats-grid" data-loading>loading...</div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-journey" id="footer-journey"></div>
+    <p id="footer-voice" data-loading>loading...</p>
+    <div class="section-meta footer-meta" id="voice-meta"></div>
+    <div class="sig" id="footer-sig">ai-with-me by <a class="sig-author" href="https://github.com/mysoul7306" target="_blank" rel="noopener noreferrer">rok_root</a> <span class="sig-sep">·</span> Data powered by <a class="sig-data" href="https://github.com/thedotmack" target="_blank" rel="noopener noreferrer">claude-mem</a></div>
+  </div>
+
+</div>
+
+<script>
+/* pure-helpers:start */
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// Replaces {{key}} with vars[key]; unknown keys are left as-is so gaps stay visible.
+function fillTemplate(template, vars = {}) {
+  return String(template ?? '').replace(/\{\{(\w+)\}\}/g, (match, key) =>
+    Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match);
+}
+
+const isHexColor = (value) => typeof value === 'string' && HEX_COLOR.test(value);
+
+// Locale tag usable by Intl, or undefined (browser default) when the tag is invalid.
+function safeLocale(lang) {
+  try {
+    return lang ? Intl.getCanonicalLocales(lang)[0] : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function normalizeNewlines(text) {
+  return String(text ?? '').replace(/\\n/g, '\n').replace(/\n{2,}/g, '\n');
+}
+
+function escapeMultiline(text) {
+  return escapeHtml(normalizeNewlines(text)).replace(/\n/g, '<br/>');
+}
+
+// Philosophy quotes may carry <span> highlight tags: escape everything, then
+// restore only bare <span> / </span> (attributes are dropped on purpose).
+function escapeQuote(text) {
+  return escapeMultiline(text)
+    .replace(/&lt;span(?:\s(?:(?!&gt;).)*)?&gt;/g, '<span>')
+    .replace(/&lt;\/span&gt;/g, '</span>');
+}
+
+function formatLocalDate(input) {
+  const d = input instanceof Date ? input : new Date(input ?? '');
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+const parseLocalDate = (ymd) => (ISO_DATE.test(ymd ?? '') ? new Date(`${ymd}T00:00:00`) : null);
+
+const RELATIVE_STEPS = [
+  ['year', 365 * 86400], ['month', 30 * 86400], ['week', 7 * 86400],
+  ['day', 86400], ['hour', 3600], ['minute', 60],
+];
+
+function timeAgo(iso, lang, now = Date.now()) {
+  const then = new Date(iso ?? '').getTime();
+  if (!iso || Number.isNaN(then)) return '';
+  const seconds = Math.max(0, Math.floor((now - then) / 1000));
+  const rtf = new Intl.RelativeTimeFormat(safeLocale(lang), { numeric: 'auto' });
+  const step = RELATIVE_STEPS.find(([, size]) => seconds >= size);
+  return step ? rtf.format(-Math.floor(seconds / step[1]), step[0]) : rtf.format(0, 'second');
+}
+
+function formatNumber(n, lang) {
+  const value = Number(n);
+  return Number.isFinite(value) ? new Intl.NumberFormat(safeLocale(lang)).format(value) : '-';
+}
+
+function formatDateRange(start, end, lang) {
+  const fmt = new Intl.DateTimeFormat(safeLocale(lang), { month: 'short', day: 'numeric' });
+  const one = (ymd) => {
+    const d = parseLocalDate(ymd);
+    return d ? fmt.format(d) : String(ymd ?? '');
+  };
+  return `${one(start)} – ${one(end)}`;
+}
+
+const ERROR_KEYS = {
+  rate_limit: 'errorRateLimit', timeout: 'errorTimeout', unavailable: 'errorUnavailable',
+  format: 'errorFormat', server: 'errorServer', host: 'errorServer', not_found: 'errorServer', network: 'errorServer',
+  db: 'dbUnavailable',
+};
+
+// Why the claude-mem DB cannot be used; each kind asks for a different action.
+const DB_KIND_KEYS = { missing: 'dbMissing', schema: 'dbSchema', open: 'dbOpen' };
+
+// error is either top-level ({error:true, reason}) or nested ({error:{reason}}).
+const errorDetailOf = (data) => (data?.error && typeof data.error === 'object' ? data.error : data);
+
+const errorReasonOf = (data) => errorDetailOf(data)?.reason ?? 'other';
+
+// i18n key for an error answer; a db error without a known kind stays generic.
+function errorKeyOf(data) {
+  const reason = errorReasonOf(data);
+  const dbKey = reason === 'db' ? DB_KIND_KEYS[errorDetailOf(data).kind] : undefined;
+  return dbKey ?? ERROR_KEYS[reason] ?? 'errorOther';
+}
+
+// The problem in a /api/stats answer as an error envelope, or null when its
+// numbers are usable. With the DB unavailable the numbers are only zeros.
+function statsProblemOf(stats) {
+  if (stats?.error) return stats;
+  if (stats?.db?.available === false) return { error: true, reason: 'db', kind: stats.db.kind, message: stats.db.message };
+  return null;
+}
+
+// 'content' (possibly stale/pending), 'pending' (nothing cached yet), 'empty'
+// (no session to write about yet) or 'error'.
+function classifyGenerated(data) {
+  if (data && data.content !== undefined && data.content !== null) return 'content';
+  if (data?.pending) return 'pending';
+  if (data?.empty) return 'empty';
+  return 'error';
+}
+
+// Observation types in badge order. Known types go first so a narrow row never
+// hides one behind made-up names; within each group the received order stays.
+function orderTypes(types, known) {
+  const names = (Array.isArray(types) ? types : []).filter((type) => typeof type === 'string' && type.trim());
+  const isKnown = (type) => Object.hasOwn(known, type);
+  return [...names.filter(isKnown), ...names.filter((type) => !isKnown(type))];
+}
+
+// How many leading type badges fit on one line next to the project badge. The
+// "+N" badge takes room only while something is left over. When not even one
+// type fits, the project badge may give way down to minProjectWidth.
+function countFittingTypes({ rowWidth, projectWidth, typeWidths, moreWidth, gap, minProjectWidth = projectWidth }) {
+  const total = typeWidths.length;
+  const fits = (count, project) => {
+    const types = typeWidths.slice(0, count).reduce((sum, width) => sum + gap + width, 0);
+    return project + types + (count < total ? gap + moreWidth : 0) <= rowWidth;
+  };
+  for (let count = total; count > 0; count -= 1) {
+    if (fits(count, projectWidth)) return count;
+  }
+  return total > 0 && fits(1, Math.min(projectWidth, minProjectWidth)) ? 1 : 0;
+}
+
+// claude-haiku-4-5-20251001 -> haiku-4-5; an id of any other form stays as it is.
+function shortModelName(model) {
+  const match = /^claude-([a-z0-9-]*[a-z][a-z0-9-]*?)(?:-\d{8})?$/.exec(model);
+  return match ? match[1] : model;
+}
+
+// Splits a weekly summary into raw text runs and **project** headings.
+function splitWeeklyText(text) {
+  return String(text ?? '')
+    .replace(/^---\n*/gm, '')
+    .split(/\*\*(.+?)\*\*\n*/)
+    .map((value, i) => ({ kind: i % 2 === 1 ? 'project' : 'text', value }))
+    .filter((part) => part.value !== '');
+}
+
+const agentsOf = (journey) => (Array.isArray(journey?.agents) ? journey.agents : []);
+
+// The agents in a /api/journey answer to choose from. With one agent there is
+// nothing to choose, so the filter row is left out.
+function comparableAgents(journey) {
+  const agents = agentsOf(journey);
+  return agents.length >= 2 ? agents : [];
+}
+
+// Whether history items name their agent. A single agent goes without saying
+// only while it is also the AI that writes the cards; otherwise its sessions
+// would read as the narrator's work. An unknown narrator changes nothing.
+function namesAgents(journey, narratorAgentId) {
+  const agents = agentsOf(journey);
+  return agents.length >= 2 || (Boolean(narratorAgentId) && agents.some((agent) => agent.id !== narratorAgentId));
+}
+
+const sumOf = (agents, key) => agents.reduce((total, agent) => total + (Number(agent[key]) || 0), 0);
+
+const journeyPath = (agent) => (agent === null ? '/api/journey' : `/api/journey?agent=${encodeURIComponent(agent)}`);
+
+function groupByDate(history) {
+  const dates = [...new Set(history.map((h) => h.date))];
+  return dates.map((date) => ({ date, items: history.filter((h) => h.date === date) }));
+}
+/* pure-helpers:end */
+
+// The only text needed before /api/config answers: nothing else is drawn until then.
+const FALLBACK_UI = {
+  errorServer: 'Could not get an answer from the dashboard server - will retry later',
+};
+
+const DEFAULT_POLL_MS = 30000;
+const MIN_POLL_MS = 5000;
+const PENDING_POLL_MS = 10000;
+const PENDING_POLL_SLOW_AFTER_MS = 5 * 60 * 1000;
+const PENDING_POLL_SLOW_MS = 60000;
+const TRANSIENT_RETRY_MS = 30000;
+const EMPTY_POLL_MS = 60000;
+const CONFIG_RETRY_MS = 5000;
+const RETRY_MIN_MS = 30000;
+const RETRY_MAX_MS = 60 * 60 * 1000;
+const TRANSIENT_REASONS = new Set(['server', 'host', 'not_found', 'network']);
+const META_REFRESH_MS = 60000;
+const FALLBACK_DECOR = ['🚀', '⚛️', '🔧', '📦', '💻'];
+const MAX_DECOR = 12;
+const KEYWORD_COLORS = ['orange', 'blue', 'cyan', 'green', 'pink', 'accent'];
+// The nine types of claude-mem's default "code" mode. Observations can carry
+// any other name (other modes, model-made types); those get NEUTRAL_BADGE.
+const TYPE_BADGES = {
+  bugfix:    { emoji: '🐛', color: '#ef4444' },
+  feature:   { emoji: '🟣', color: '#f59e0b' },
+  change:    { emoji: '✅', color: '#22c55e' },
+  discovery: { emoji: '🔵', color: '#3b82f6' },
+  decision:  { emoji: '⚖️', color: '#06b6d4' },
+  refactor:  { emoji: '🔄', color: '#a855f7' },
+  security_alert: { emoji: '🚨', color: '#f43f5e' },
+  security_note:  { emoji: '🔐', color: '#eab308' },
+  sensitive:      { emoji: '🙈', color: '#ec4899' },
+};
+const NEUTRAL_BADGE = { emoji: '🏷️', color: '#94a3b8' };
+const MIN_PROJECT_BADGE_PX = 64;  // what a long project name keeps next to one type and "+N"
+
+// Runtime state (reassigned, never mutated in place except the registries).
+let appConfig = { ui: {} };
+let journeyTimer = null;
+let journeyInFlight = null;      // { agent } of the request being waited for
+let journeyShownFor;             // agent filter of the timeline on screen; undefined = none drawn yet
+let agentFilter = null;          // id of the agent History is narrowed to; null = every agent
+let agentChipsHtml = '';         // last HTML put into the filter row
+let weeklyHtml = null;           // last HTML put into the weekly card's place
+let journeyHtml = null;          // last HTML put into the timeline
+let openTypeRows = new Set();    // id of the history items whose types are all shown
+let typeRowsWidth = null;        // timeline width the type badges were last fitted to
+let typeRowsFrame = 0;
+let statsTimer = null;
+let statsInFlight = false;
+let statsSessions = null;        // session total of the stats on screen; null = none drawn yet
+let statsAskedFor = null;        // session total of a journey answer that made stats load again
+let decorEmojis = null;
+let decorFrame = 0;
+const metaState = new Map();     // metaId -> envelope, for refreshing relative times
+const pendingPolls = new Map();  // path -> { timer, deadline }
+
+const $ = (id) => document.getElementById(id);
+const lang = () => appConfig.language || navigator.language;
+const t = (key, vars) => fillTemplate(appConfig.ui?.[key] ?? FALLBACK_UI[key] ?? key, vars);
+const fmt = (n) => formatNumber(n, lang());
+
+function setText(id, text) {
+  const el = $(id);
+  if (el) el.textContent = text;
+}
+
+function setHtml(id, html) {
+  const el = $(id);
+  if (el) el.innerHTML = html;
+}
+
+// textContent-only element builder; decorative nodes get aria-hidden.
+function createEl(tag, className, text = '', decorative = false) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  if (decorative) el.setAttribute('aria-hidden', 'true');
+  return el;
+}
+
+// fetch -> JSON; network, HTTP and parse failures come back as section-level errors.
+async function fetchJson(path) {
+  try {
+    const res = await fetch(path, { cache: 'no-store' });
+    const data = await res.json().catch(() => null);
+    if (!data || typeof data !== 'object') return { error: true, reason: 'server', message: `HTTP ${res.status}: invalid JSON from ${path}` };
+    if (!res.ok && !data.error) return { error: true, reason: 'server', message: `HTTP ${res.status} from ${path}` };
+    return data;
+  } catch (err) {
+    return { error: true, reason: 'network', message: String(err?.message ?? err) };
+  }
+}
+
+/* ===== status, badges, provenance ===== */
+
+function pendingHtml(text = t('generating')) {
+  return `<span class="status-generating">${escapeHtml(text)}</span>`;
+}
+
+function errorHtml(data) {
+  const detail = data?.error?.message ?? data?.message ?? '';
+  return `<div class="error-message" title="${escapeHtml(detail)}">${escapeHtml(t(errorKeyOf(data)))}</div>`;
+}
+
+function emptyHtml() {
+  return `<span class="status-empty">${escapeHtml(t('cardEmpty'))}</span>`;
+}
+
+// "The latest generation failed" would be wrong when nothing was generated
+// because the DB is unavailable, so that case names the DB problem instead.
+const staleReason = (env) => t(errorReasonOf(env) === 'db' ? errorKeyOf(env) : 'staleTooltip');
+
+function stateBadgeHtml(env) {
+  if (env.pending) return `<span class="meta-badge refreshing" title="${escapeHtml(t('pendingTooltip'))}">${escapeHtml(t('refreshing'))}</span>`;
+  if (env.stale) return `<span class="meta-badge stale" title="${escapeHtml(staleReason(env))}">📦 ${escapeHtml(t('stale'))}</span>`;
+  return '';
+}
+
+function metaHtml(env) {
+  const label = env.model ?? env.generatedBy;
+  const parts = [
+    label ? `<span class="meta-model">✨ ${escapeHtml(label)}</span>` : '',
+    env.generatedAt ? escapeHtml(timeAgo(env.generatedAt, lang())) : '',
+  ].filter(Boolean);
+  const badge = stateBadgeHtml(env);
+  return parts.length ? `· ${parts.join(' · ')}${badge}` : badge;
+}
+
+function setSectionMeta(metaId, env) {
+  if (!metaId) return;
+  if (env) metaState.set(metaId, env); else metaState.delete(metaId);
+  setHtml(metaId, env ? metaHtml(env) : '');
+}
+
+function refreshMetaTimes() {
+  metaState.forEach((env, metaId) => setHtml(metaId, metaHtml(env)));
+}
+
+/* ===== generated sections ===== */
+
+function applyGenerated(section, data) {
+  const kind = classifyGenerated(data);
+  if (kind === 'content') {
+    try {
+      section.render(data.content);
+      setSectionMeta(section.metaId, data);
+    } catch (err) {
+      console.warn(`[${section.path}] render failed:`, err);
+      setSectionMeta(section.metaId, null);
+      section.status(errorHtml({ reason: 'format', message: err.message }));
+    }
+    return;
+  }
+  setSectionMeta(section.metaId, null);
+  if (kind === 'empty') section.status(emptyHtml());
+  else section.status(kind === 'pending' ? pendingHtml() : errorHtml(data));
+}
+
+// When to ask the server again for one section, in ms, or null to stop:
+// pending -> every 10s, slowing to 60s after 5 minutes (the server queues
+// generations, so a card can legitimately take a while); a generation error
+// -> at the server's retryAt (its backoff), clamped to 30s..60min; a failed
+// request to the dashboard itself -> 30s; no session to tell about yet -> 60s
+// (also when a placeholder text came with it, as the quiet mood does);
+// content -> nothing.
+function followUpDelay(data, startedAt, now = Date.now()) {
+  if (data?.pending) return now - startedAt >= PENDING_POLL_SLOW_AFTER_MS ? PENDING_POLL_SLOW_MS : PENDING_POLL_MS;
+  if (data?.empty) return EMPTY_POLL_MS;
+  const reason = errorReasonOf(data);
+  if (data?.error === true && TRANSIENT_REASONS.has(reason)) return TRANSIENT_RETRY_MS;
+  if (data?.error) {
+    const retryAt = new Date((typeof data.error === 'object' ? data.error.retryAt : data.retryAt) ?? '').getTime();
+    const wait = Number.isNaN(retryAt) ? RETRY_MIN_MS : retryAt - now;
+    return Math.min(RETRY_MAX_MS, Math.max(RETRY_MIN_MS, wait));
+  }
+  return null;
+}
+
+function scheduleFollowUp(section, data) {
+  const existing = pendingPolls.get(section.path);
+  if (existing) clearTimeout(existing.timer);
+  // The slow-down counts from the first pending answer, not from an earlier
+  // wait for a first session or for a retry.
+  const pending = Boolean(data?.pending);
+  const startedAt = pending && existing?.pending ? existing.startedAt : Date.now();
+  const delay = followUpDelay(data, startedAt);
+  if (delay === null) {
+    pendingPolls.delete(section.path);
+    return;
+  }
+  const timer = setTimeout(() => loadGenerated(section), delay);
+  pendingPolls.set(section.path, { timer, startedAt, pending });
+}
+
+// A transient dashboard error (restart, network) keeps whatever the section
+// already shows; only a section that has nothing yet shows the error.
+const renderedOnce = new Set();
+
+async function loadGenerated(section) {
+  const data = await fetchJson(section.path);
+  const transient = data?.error === true && TRANSIENT_REASONS.has(errorReasonOf(data));
+  if (!(transient && renderedOnce.has(section.path))) {
+    try {
+      (section.apply ?? applyGenerated)(section, data);
+      if (classifyGenerated(data) === 'content') renderedOnce.add(section.path);
+    } catch (err) {
+      console.error(`[${section.path}] apply failed:`, err);
+    }
+  }
+  scheduleFollowUp(section, data);
+}
+
+function setMoodAdjustment(text) {
+  const wrap = $('mood-adjustment');
+  if (!wrap) return;
+  setText('mood-adjustment-label', text ? t('moodAdjustmentLabel') : '');
+  setText('mood-adjustment-text', text || '');
+  wrap.classList.toggle('is-empty', !text);
+}
+
+function showMoodSection() {
+  const el = $('mood-section');
+  if (el) el.style.display = '';
+}
+
+// A quiet-day answer has mood null and only a note; that still renders.
+function renderMood(m) {
+  if (!m || typeof m !== 'object' || !m.note) throw new Error('mood without note');
+  setText('mood-emoji', m.emoji || '🌙');
+  setText('mood-tag', m.mood || '');
+  setText('mood-note', m.note);
+  setMoodAdjustment(m.adjustment);
+  showMoodSection();
+}
+
+function moodStatus(html) {
+  setText('mood-emoji', '🌙');
+  setText('mood-tag', '');
+  setHtml('mood-note', html);
+  setMoodAdjustment('');
+  showMoodSection();
+}
+
+function renderProfile(traits) {
+  if (!Array.isArray(traits)) throw new Error('profile is not a list');
+  setHtml('profile-traits', traits.map((trait) =>
+    `<div class="trait">
+      <span class="trait-icon" aria-hidden="true">${escapeHtml(trait?.icon)}</span>
+      <div class="trait-text"><strong>${escapeHtml(trait?.title)}</strong> — ${escapeHtml(trait?.desc)}</div>
+    </div>`).join(''));
+}
+
+function renderKeywords(keywords) {
+  const limit = window.innerWidth <= 480 ? 8 : 15;
+  setHtml('keywords', keywords.slice(0, limit).map((kw, i) =>
+    `<span class="keyword ${KEYWORD_COLORS[i % KEYWORD_COLORS.length]}">${escapeHtml(kw)}</span>`).join(''));
+}
+
+function renderRelationship(rel) {
+  if (!rel || typeof rel !== 'object' || Array.isArray(rel)) throw new Error('relationship is not an object');
+  const bond = String(rel.bond ?? '');
+  setText('rel-ai-text', rel.aiToUser || '');
+  setText('rel-user-text', rel.userToAi || '');
+  setHtml('rel-bond', escapeHtml(bond).replace(/\n/g, '<br/>').replace(/ — /g, '<br/>'));
+  if (bond) setText('subtitle', bond.replace(/\n/g, ' — '));
+  renderKeywords(Array.isArray(rel.keywords) ? rel.keywords : []);
+}
+
+function relationshipStatus(html) {
+  setText('rel-ai-text', '');
+  setText('rel-user-text', '');
+  setHtml('rel-bond', html);
+  setHtml('keywords', '');
+}
+
+function renderPhilosophy(phil) {
+  if (!phil || typeof phil !== 'object' || !phil.quote) throw new Error('philosophy without quote');
+  setHtml('phil-quote', escapeQuote(phil.quote));
+  setHtml('phil-explanation', escapeMultiline(phil.explanation || ''));
+}
+
+function philosophyStatus(html) {
+  setHtml('phil-quote', '');
+  setHtml('phil-explanation', html);
+}
+
+// Shown exactly as the AI wrote it (no number rewriting): honesty over polish.
+function renderVoice(message) {
+  if (typeof message !== 'string' || !message) throw new Error('voice is not a string');
+  setHtml('footer-voice', escapeMultiline(message));
+}
+
+function renderDecor(content) {
+  const list = Array.isArray(content?.decorEmojis) ? content.decorEmojis : content;
+  if (!Array.isArray(list)) throw new Error('decor is not a list');
+  const emojis = list.filter((e) => typeof e === 'string' && e).slice(0, MAX_DECOR);
+  renderDecorEmojis(emojis.length ? emojis : FALLBACK_DECOR);
+}
+
+const SECTIONS = [
+  { path: '/api/mood', metaId: 'mood-meta', render: renderMood, status: moodStatus },
+  { path: '/api/profile', metaId: 'profile-meta', render: renderProfile, status: (html) => setHtml('profile-traits', html) },
+  { path: '/api/relationship', metaId: 'relationship-meta', render: renderRelationship, status: relationshipStatus },
+  { path: '/api/philosophy', metaId: 'philosophy-meta', render: renderPhilosophy, status: philosophyStatus },
+  { path: '/api/voice', metaId: 'voice-meta', render: renderVoice, status: (html) => setHtml('footer-voice', html) },
+  { path: '/api/avatar-decor', metaId: null, render: renderDecor, status: () => renderDecorEmojis(FALLBACK_DECOR) },
+];
+const VISIBLE_REFRESH_PATHS = ['/api/mood', '/api/voice'];
+
+const ACCENT_SECTION = {
+  path: '/api/accent-color',
+  apply: (_section, data) => setAccent(data?.accentColor),
+};
+
+function setAccent(color) {
+  if (isHexColor(color)) document.documentElement.style.setProperty('--accent-user', color);
+}
+
+/* ===== avatar decor ===== */
+
+function innerDecor(emoji, i, count, geo) {
+  const el = createEl('span', 'avatar-decor inner', emoji, true);
+  const angle = (2 * Math.PI / count) * i - Math.PI / 2;
+  el.style.setProperty('--decor-left', `${geo.center + geo.innerR * Math.cos(angle) - geo.emojiHalf}px`);
+  el.style.setProperty('--decor-top', `${geo.center + geo.innerR * Math.sin(angle) - geo.emojiHalf}px`);
+  el.style.setProperty('--float-duration', `${3 + (i % 4) * 1.5}s`);
+  el.style.setProperty('--float-delay', `${-i * 0.8}s`);
+  el.style.setProperty('--float-x', `${5 + (i % 4) * 2}px`);
+  el.style.setProperty('--float-y', `${-6 - (i % 4) * 2}px`);
+  return el;
+}
+
+function outerDecor(emoji, i, count, geo) {
+  const el = createEl('span', 'avatar-decor outer', emoji, true);
+  const duration = 20 + i * 3;
+  el.style.setProperty('--orbit-start', `${(360 / count) * i}deg`);
+  el.style.setProperty('--orbit-radius', `${geo.outerR}px`);
+  el.style.setProperty('--orbit-duration', `${duration}s`);
+  el.style.setProperty('--orbit-delay', `${-duration * (i / count)}s`);
+  return el;
+}
+
+// Pixel geometry depends on the breakpoint sizes, so this reruns on every resize.
+function placeDecor() {
+  const container = $('avatar-orbit');
+  if (!container || !decorEmojis) return;
+  const orbitSize = container.offsetWidth;
+  if (orbitSize === 0) return;
+  const avatarEl = container.querySelector('.avatar');
+  const avatarR = avatarEl ? avatarEl.offsetWidth / 2 : 80;
+  const geo = { center: orbitSize / 2, emojiHalf: avatarR * 0.07, innerR: avatarR * 0.85, outerR: avatarR * 1.1 };
+  const half = Math.ceil(decorEmojis.length / 2);
+  const inner = decorEmojis.slice(0, half);
+  const outer = decorEmojis.slice(half);
+  container.querySelectorAll('.avatar-decor').forEach((el) => el.remove());
+  inner.forEach((emoji, i) => container.appendChild(innerDecor(emoji, i, inner.length, geo)));
+  outer.forEach((emoji, i) => container.appendChild(outerDecor(emoji, i, outer.length, geo)));
+}
+
+function schedulePlaceDecor() {
+  cancelAnimationFrame(decorFrame);
+  decorFrame = requestAnimationFrame(placeDecor);
+}
+
+function watchDecorSize() {
+  const container = $('avatar-orbit');
+  if (!container) return;
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(schedulePlaceDecor);
+    observer.observe(container);
+    const avatarEl = container.querySelector('.avatar');
+    if (avatarEl) observer.observe(avatarEl);
+  } else {
+    window.addEventListener('resize', schedulePlaceDecor);
+  }
+}
+
+function renderDecorEmojis(emojis) {
+  decorEmojis = emojis;
+  schedulePlaceDecor();
+}
+
+/* ===== stats, header, footer ===== */
+
+function renderHeaderMeta(stats) {
+  setText('header-meta', t('headerMeta', { sessions: fmt(stats.totalSessions), observations: fmt(stats.totalObservations) }));
+}
+
+function renderStatsGrid(stats) {
+  const cards = [
+    [fmt(stats.totalSessions), 'statTotalSessions'],
+    [fmt(stats.totalObservations), 'statTotalObservations'],
+    [fmt((stats.projects || []).length), 'statProjects'],
+    [t('milestoneDays', { n: fmt(stats.daysTogether) }), 'statDaysTogether'],
+  ];
+  setHtml('stats-grid', cards.map(([value, labelKey]) =>
+    `<div class="stat-card"><div class="stat-value">${escapeHtml(value)}</div><div class="stat-label">${escapeHtml(t(labelKey))}</div></div>`).join(''));
+}
+
+function journeyNode({ emoji, label, sub }, i) {
+  const node = createEl('div', 'journey-node');
+  const emojiEl = createEl('span', 'node-emoji', emoji, true);
+  emojiEl.style.animationDelay = `${i * 0.4}s`;
+  node.append(emojiEl, createEl('span', 'node-label', label));
+  if (sub) node.append(createEl('span', 'node-sub', sub));
+  return node;
+}
+
+function renderFooterJourney(stats) {
+  const journeyEl = $('footer-journey');
+  if (!journeyEl) return;
+  const milestones = [
+    { emoji: '🤝', label: t('milestoneStart'), sub: formatLocalDate(stats.firstSessionAt) },
+    { emoji: '💬', label: t('milestoneSessions', { n: fmt(stats.totalSessions) }) },
+    { emoji: '🧠', label: t('milestoneObservations', { n: fmt(stats.totalObservations) }) },
+    { emoji: '🔧', label: t('milestoneProjects', { n: fmt((stats.projects || []).length) }) },
+    { emoji: '🏔️', label: t('milestoneDays', { n: fmt(stats.daysTogether) }) },
+  ];
+  const track = createEl('div', 'journey-track');
+  milestones.forEach((m, i) => {
+    track.appendChild(journeyNode(m, i));
+    if (i < milestones.length - 1) track.appendChild(createEl('div', 'journey-line active'));
+  });
+  track.appendChild(createEl('span', 'journey-rocket', '🚀', true));
+  journeyEl.replaceChildren(track);
+}
+
+function renderStats(stats) {
+  renderHeaderMeta(stats);
+  renderStatsGrid(stats);
+  renderFooterJourney(stats);
+  statsSessions = Number(stats.totalSessions);
+}
+
+function renderStatsProblem(problem) {
+  setText('header-meta', t(errorKeyOf(problem)));
+  setHtml('stats-grid', errorHtml(problem));
+}
+
+// When to ask for stats again, in ms, or null to wait for the tab to come back:
+// a failure or an unavailable DB -> 30s; no session recorded yet -> 60s.
+function statsFollowUpDelay(stats) {
+  if (statsProblemOf(stats)) return TRANSIENT_RETRY_MS;
+  return Number(stats?.totalSessions) === 0 ? EMPTY_POLL_MS : null;
+}
+
+// Like the timeline: a failed reload keeps the numbers already shown.
+async function loadStats() {
+  if (statsInFlight) return;
+  statsInFlight = true;
+  clearTimeout(statsTimer);
+  const stats = await fetchJson('/api/stats');
+  try {
+    const problem = statsProblemOf(stats);
+    if (!problem) renderStats(stats);
+    else if (statsSessions === null) renderStatsProblem(problem);
+    else console.warn('Stats reload failed:', problem.message);
+  } catch (err) {
+    console.error('Stats render failed:', err);
+  } finally {
+    statsInFlight = false;
+  }
+  const delay = statsFollowUpDelay(stats);
+  if (delay !== null) statsTimer = setTimeout(loadStats, delay);
+}
+
+// The filter counts come with every journey poll, the stats do not. When the
+// session total moved on, the stats are read again, once per new total, so the
+// header, the milestones and the footer agree with the "All" chip.
+function followSessionTotal(journey) {
+  if (!Array.isArray(journey.agents) || statsSessions === null || statsInFlight) return;
+  const total = sumOf(journey.agents, 'sessions');
+  // Agreement forgets the total that was asked for, so the same total can make
+  // the stats load again later (they may have moved on by another way since).
+  if (total === statsSessions) {
+    statsAskedFor = null;
+    return;
+  }
+  if (total === statsAskedFor) return;
+  statsAskedFor = total;
+  loadStats();
+}
+
+/* ===== journey (weekly summary + history) ===== */
+
+function weeklyBodyHtml(text, emojiMap) {
+  return splitWeeklyText(text).map((part) => (part.kind === 'project'
+    ? `<div class="weekly-project"><span class="pill">${escapeHtml(emojiMap[part.value] || '📋')} ${escapeHtml(part.value)}</span></div>`
+    : escapeHtml(part.value))).join('');
+}
+
+function weeklyMessageHtml(ws) {
+  const count = fmt(ws.sessionCount);
+  if (ws.error && !ws.pending) {
+    return `${escapeHtml(t('weeklyError', { count }))}<span class="weekly-reason">${escapeHtml(t(errorKeyOf(ws)))}</span>`;
+  }
+  return pendingHtml(t('weeklyGenerating', { count }));
+}
+
+function weeklyCardHtml(ws, emojiMap) {
+  const title = `<h3 class="weekly-title"><span aria-hidden="true">📅</span> ${escapeHtml(t('weeklyTitle'))}</h3>`;
+  if (ws.sessionCount && ws.text) {
+    const range = formatDateRange(ws.summaryStartDate ?? ws.startDate, ws.summaryEndDate ?? ws.endDate, lang());
+    return `<div class="weekly-card">
+      <div class="weekly-head">
+        <div>${title}<div class="weekly-range">${escapeHtml(range)}</div></div>
+        <div>${stateBadgeHtml(ws)}</div>
+      </div>
+      <div class="weekly-body">${weeklyBodyHtml(ws.text, emojiMap)}</div>
+    </div>`;
+  }
+  const message = ws.sessionCount ? weeklyMessageHtml(ws) : escapeHtml(t('weeklyEmpty'));
+  return `<div class="weekly-card is-empty">
+    ${title}
+    <div class="weekly-range">${escapeHtml(formatDateRange(ws.startDate, ws.endDate, lang()))}</div>
+    <div class="weekly-message">${message}</div>
+  </div>`;
+}
+
+function typeBadgeHtml(type) {
+  const { emoji, color } = Object.hasOwn(TYPE_BADGES, type) ? TYPE_BADGES[type] : NEUTRAL_BADGE;
+  return `<span class="tl-type" data-type="${escapeHtml(type)}" style="--type-color:${color}"><span aria-hidden="true">${emoji}</span> ${escapeHtml(type)}</span>`;
+}
+
+// Every badge plus "+N", whatever the width: this HTML is compared between
+// polls, so what fits is decided afterwards, by fitTypeRows.
+function typeBadgesHtml(types) {
+  const ordered = orderTypes(types, TYPE_BADGES);
+  if (ordered.length === 0) return '';
+  const more = `<button type="button" class="tl-type tl-more" style="--type-color:${NEUTRAL_BADGE.color}">+${ordered.length}</button>`;
+  return [...ordered.map(typeBadgeHtml), more].join(' ');
+}
+
+// A color goes into a style attribute, so anything but #rrggbb is dropped.
+const agentColorOf = (color) => (isHexColor(color) ? color : NEUTRAL_BADGE.color);
+
+function sessionAgentHtml({ agentLabel, agentColor }) {
+  if (!agentLabel) return '';
+  return `<span class="tl-agent" style="--agent-color:${agentColorOf(agentColor)}" title="${escapeHtml(t('sessionAgentTooltip', { agent: agentLabel }))}"><span class="agent-dot" aria-hidden="true"></span>${escapeHtml(agentLabel)}</span>`;
+}
+
+// The sparkle leads the line only while no agent dot does.
+function sessionModelHtml(model, withAgent) {
+  if (typeof model !== 'string' || !model.trim()) return '';
+  const mark = withAgent ? '' : '<span aria-hidden="true">✨</span> ';
+  return `<span title="${escapeHtml(t('sessionModelTooltip', { model }))}">${mark}${escapeHtml(shortModelName(model))}</span>`;
+}
+
+// Only an explicit false: the title and text then come from observation titles.
+function unsummarizedHtml(summarized) {
+  if (summarized !== false) return '';
+  return `<span class="tl-unsummarized" title="${escapeHtml(t('unsummarizedTooltip'))}">${escapeHtml(t('unsummarizedLabel'))}</span>`;
+}
+
+// Who worked in the session: agent · model · "no summary", whichever apply.
+function sessionInfoHtml(item, showAgent) {
+  const agent = showAgent ? sessionAgentHtml(item) : '';
+  const parts = [agent, sessionModelHtml(item.model, agent !== ''), unsummarizedHtml(item.summarized)].filter(Boolean);
+  return parts.length ? `<div class="tl-model">${parts.join(' · ')}</div>` : '';
+}
+
+function historyItemHtml(item, showAgent = false) {
+  const label = item.projectEmoji ? `${item.projectEmoji} ${item.project}` : item.project;
+  return `<div class="timeline-item">
+    <div class="tl-date tl-tags" data-session="${escapeHtml(item.id)}"><span class="tl-project" title="${escapeHtml(item.project)}">${escapeHtml(label)}</span>${typeBadgesHtml(item.types)}</div>
+    ${sessionInfoHtml(item, showAgent)}
+    <div class="tl-title">${escapeHtml(item.title)}</div>
+    <div class="tl-desc">${escapeHtml(item.description)}</div>
+  </div>`;
+}
+
+// emptyFor: label of the agent History is narrowed to, named when it has nothing.
+function historyHtml(history, { showAgent = false, emptyFor = '' } = {}) {
+  const title = `<h3 class="history-title"><span aria-hidden="true">📜</span> ${escapeHtml(t('historyTitle'))}</h3>`;
+  if (history.length === 0) {
+    return emptyFor ? `${title}<div class="history-empty status-empty">${escapeHtml(t('agentEmpty', { agent: emptyFor }))}</div>` : '';
+  }
+  const days = groupByDate(history).map(({ date, items }) =>
+    `<div class="history-day"><div class="history-date">${escapeHtml(date)}</div>${items.map((item) => historyItemHtml(item, showAgent)).join('')}</div>`);
+  return `${title}${days.join('')}`;
+}
+
+/* ===== agent filter ===== */
+
+function agentChipHtml({ id, label, color, sessions, observations }) {
+  const tooltip = t('agentChipTooltip', { agent: label, sessions: fmt(sessions), observations: fmt(observations) });
+  const dot = id === '' ? '' : '<span class="agent-dot" aria-hidden="true"></span>';
+  const style = id === '' ? '' : ` style="--agent-color:${agentColorOf(color)}"`;
+  return `<button type="button" class="agent-chip" data-agent="${escapeHtml(id)}"${style} title="${escapeHtml(tooltip)}">${dot}<span class="agent-chip-name">${escapeHtml(label)}</span> <span class="agent-chip-count">${escapeHtml(fmt(sessions))}</span></button>`;
+}
+
+// "All" has the empty id; its numbers are the sums of the agents'.
+function agentChipsHtmlOf(agents) {
+  if (agents.length === 0) return '';
+  const all = { id: '', label: t('agentsAll'), sessions: sumOf(agents, 'sessions'), observations: sumOf(agents, 'observations') };
+  return [all, ...agents].map(agentChipHtml).join('');
+}
+
+const agentChips = () => [...$('agent-filter').querySelectorAll('.agent-chip')];
+
+function markPressedChip() {
+  agentChips().forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.agent === (agentFilter ?? ''))));
+}
+
+// Redrawn only when an agent or a count changed. Keyboard focus stays on the
+// same chip, or goes to "All" when that agent is gone.
+function renderAgentFilter(agents) {
+  const html = agentChipsHtmlOf(agents);
+  const row = $('agent-filter');
+  if (html !== agentChipsHtml) {
+    const focused = document.activeElement?.closest?.('.agent-chip')?.dataset.agent;
+    row.innerHTML = html;
+    row.hidden = html === '';
+    row.setAttribute('aria-label', t('agentsFilterLabel'));
+    agentChipsHtml = html;
+    if (focused !== undefined) {
+      const chips = agentChips();
+      (chips.find((chip) => chip.dataset.agent === focused) ?? chips[0])?.focus({ preventScroll: true });
+    }
+  }
+  markPressedChip();
+}
+
+function onAgentChipClick(event) {
+  const chip = event.target.closest('.agent-chip');
+  if (!chip) return;
+  const chosen = chip.dataset.agent || null;
+  if (chosen === agentFilter) return;
+  agentFilter = chosen;
+  markPressedChip();
+  loadJourney();
+}
+
+/* ===== type badges: one line per history item ===== */
+
+const typeRowParts = (row) => ({
+  row,
+  project: row.querySelector('.tl-project'),
+  types: [...row.querySelectorAll('.tl-type[data-type]')],
+  more: row.querySelector('.tl-more'),
+});
+
+// Back to every badge on one line at its own width, which is what gets measured.
+function resetTypeRow({ row, types, more }) {
+  row.classList.remove('is-fitted', 'is-open', 'is-wrapped');
+  types.forEach((el) => { el.hidden = false; });
+  more.hidden = false;
+  more.textContent = `+${types.length}`;
+}
+
+const widthOf = (el) => el.getBoundingClientRect().width;
+
+// Only a project name longer than half the line gives way for a type badge;
+// a shorter one stays whole and the types wait behind "+N".
+function measureTypeRow({ row, project, types, more }, gap) {
+  const rowWidth = widthOf(row);
+  const projectWidth = widthOf(project);
+  return {
+    rowWidth,
+    projectWidth,
+    typeWidths: types.map(widthOf),
+    moreWidth: widthOf(more),
+    gap,
+    minProjectWidth: projectWidth > rowWidth / 2 ? MIN_PROJECT_BADGE_PX : projectWidth,
+  };
+}
+
+// With nothing hidden there is no "+N" to press, so a project name that does
+// not fit next to the types takes a second line instead of being cut short.
+function applyTypeRow({ row, types, more }, count, { rowWidth, projectWidth, typeWidths, gap }) {
+  const left = types.slice(count);
+  const open = left.length > 0 && openTypeRows.has(row.dataset.session);
+  const needed = typeWidths.reduce((sum, width) => sum + gap + width, projectWidth);
+  const wrapped = left.length === 0 && needed > rowWidth;
+  row.classList.add(open ? 'is-open' : wrapped ? 'is-wrapped' : 'is-fitted');
+  if (!open) left.forEach((el) => { el.hidden = true; });
+  more.hidden = left.length === 0;
+  more.textContent = open ? t('typesLess') : `+${left.length}`;
+  more.title = open ? t('typesLessTooltip') : t('typesMoreTooltip', { names: left.map((el) => el.dataset.type).join(', ') });
+  more.setAttribute('aria-label', open ? t('typesLessLabel') : t('typesMoreLabel', { count: left.length }));
+}
+
+// Writes, then reads, then writes for all rows together: mixing them per row
+// would make the browser lay the page out once per history item.
+function fitTypeRows(rows) {
+  const parts = rows.map(typeRowParts).filter(({ more }) => more);
+  if (parts.length === 0) return;
+  parts.forEach(resetTypeRow);
+  const gap = parseFloat(getComputedStyle(parts[0].row).columnGap) || 0;
+  const sizes = parts.map((part) => measureTypeRow(part, gap));
+  parts.forEach((part, i) => applyTypeRow(part, countFittingTypes(sizes[i]), sizes[i]));
+}
+
+function fitTimeline() {
+  const timeline = $('journey-timeline');
+  typeRowsWidth = widthOf(timeline);
+  fitTypeRows([...timeline.querySelectorAll('.tl-tags')]);
+}
+
+// Height changes (a new item, an opened row) do not change what fits on a line.
+function refitTimeline() {
+  if (widthOf($('journey-timeline')) !== typeRowsWidth) fitTimeline();
+}
+
+function scheduleTimelineFit() {
+  cancelAnimationFrame(typeRowsFrame);
+  typeRowsFrame = requestAnimationFrame(refitTimeline);
+}
+
+function toggleTypeRow(event) {
+  const row = event.target.closest('.tl-more')?.closest('.tl-tags');
+  if (!row) return;
+  const key = row.dataset.session;
+  openTypeRows = openTypeRows.has(key)
+    ? new Set([...openTypeRows].filter((other) => other !== key))
+    : new Set([...openTypeRows, key]);
+  fitTypeRows([row]);
+}
+
+function watchTypeRows() {
+  const timeline = $('journey-timeline');
+  timeline.addEventListener('click', toggleTypeRow);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleTimelineFit).observe(timeline);
+  else window.addEventListener('resize', scheduleTimelineFit);
+  // Badges measured with the fallback font are off once the web font is in.
+  document.fonts?.addEventListener?.('loadingdone', () => {
+    typeRowsWidth = null;
+    scheduleTimelineFit();
+  });
+}
+
+// Most polls bring nothing new; replacing identical HTML would only drop the
+// reader's text selection. The weekly card and History are compared apart, so
+// a change in one leaves the other alone.
+function setWeeklyHtml(html) {
+  if (html === weeklyHtml) return;
+  setHtml('journey-weekly', html);
+  weeklyHtml = html;
+}
+
+// A real change keeps keyboard focus on its "+N".
+function setJourneyHtml(html) {
+  if (html === journeyHtml) return;
+  const focusedKey = document.activeElement?.closest?.('.tl-more')?.closest('.tl-tags')?.dataset.session;
+  setHtml('journey-timeline', html);
+  journeyHtml = html;
+  fitTimeline();
+  if (focusedKey === undefined) return;
+  const row = [...$('journey-timeline').querySelectorAll('.tl-tags')].find((el) => el.dataset.session === focusedKey);
+  row?.querySelector('.tl-more')?.focus({ preventScroll: true });
+}
+
+function renderJourney(journey) {
+  const history = Array.isArray(journey.history) ? journey.history : [];
+  const ws = journey.weeklySummary;
+  const historyEmojis = Object.fromEntries(history.filter((h) => h.project && h.projectEmoji).map((h) => [h.project, h.projectEmoji]));
+  const emojiMap = { ...historyEmojis, ...(journey.projectEmojis || {}) };
+  const agents = comparableAgents(journey);
+  const chosen = agents.find((agent) => agent.id === agentFilter);
+  setWeeklyHtml(ws ? weeklyCardHtml(ws, emojiMap) : '');
+  renderAgentFilter(agents);
+  setJourneyHtml(historyHtml(history, { showAgent: namesAgents(journey, appConfig.narrator?.agentId), emptyFor: chosen?.label }));
+  setSectionMeta('journey-meta', ws?.text
+    ? { model: ws.model, generatedBy: ws.generatedBy, generatedAt: ws.generatedAt }
+    : null);
+  journeyShownFor = agentFilter;
+}
+
+// A failed poll keeps the last good timeline. The error is shown when there is
+// none, or when it belongs to another filter than the chip now pressed. The
+// weekly card (and its model line) is the same for every filter, so it stays.
+function renderJourneyProblem(journey) {
+  if (journeyShownFor === agentFilter) {
+    console.warn('Journey poll failed:', journey.message);
+    return;
+  }
+  setJourneyHtml(errorHtml(journey));
+  journeyShownFor = undefined;
+}
+
+// The chosen agent can leave the list (hidden in config.json, its sessions
+// deleted); its empty answer is then not drawn and every agent is asked for.
+// The chips are redrawn right away: the request that follows can fail, and
+// the agent that is gone must not stay there as the pressed one.
+function dropMissingFilter(journey) {
+  const agents = comparableAgents(journey);
+  if (agentFilter === null || agents.some((agent) => agent.id === agentFilter)) return false;
+  agentFilter = null;
+  renderAgentFilter(agents);
+  return true;
+}
+
+// A poll waits for the one before it. A newly pressed chip does not, and the
+// answer to the request it overtook is thrown away.
+async function loadJourney() {
+  if (journeyInFlight && journeyInFlight.agent === agentFilter) return;
+  const request = { agent: agentFilter };
+  journeyInFlight = request;
+  let again = false;
+  try {
+    const journey = await fetchJson(journeyPath(request.agent));
+    if (journeyInFlight !== request) return;
+    if (journey.error) renderJourneyProblem(journey);
+    else if (dropMissingFilter(journey)) again = true;
+    else {
+      renderJourney(journey);
+      followSessionTotal(journey);
+    }
+  } catch (err) {
+    console.error('Journey render failed:', err);
+  } finally {
+    if (journeyInFlight === request) journeyInFlight = null;
+  }
+  if (again) await loadJourney();
+}
+
+/* ===== config, polling, boot ===== */
+
+// Resolves once the config is here. All labels come from it, so until then the
+// page keeps its built-in titles and only says that the server is not answering.
+async function loadConfig() {
+  for (;;) {
+    const cfg = await fetchJson('/api/config');
+    if (!cfg.error) {
+      appConfig = { ...cfg, ui: cfg.ui || {} };
+      return;
+    }
+    console.error('Config load failed:', cfg.message);
+    setText('header-meta', t(errorKeyOf(cfg)));
+    await new Promise((resolve) => { setTimeout(resolve, CONFIG_RETRY_MS); });
+  }
+}
+
+function applySectionTitle(elementId, key) {
+  const el = $(elementId)?.querySelector('.section-title-text');
+  if (el) el.textContent = t(key);
+}
+
+function applyConfig() {
+  document.documentElement.lang = appConfig.language || 'en';
+  if (appConfig.userName) {
+    const title = t('title', { userName: appConfig.userName });
+    document.title = title;
+    setText('main-title', title);
+  }
+  setText('avatar-emoji', appConfig.avatar || '');
+  setText('user-name', appConfig.userName || '');
+  setText('user-role', appConfig.role || '');
+  document.querySelectorAll('.entity-bubble.user .entity-name').forEach((el) => { el.textContent = appConfig.userName || ''; });
+  if (isHexColor(appConfig.accentColor)) setAccent(appConfig.accentColor);
+  else loadGenerated(ACCENT_SECTION);
+  applySectionTitle('section-through-my-eyes', 'sectionThroughMyEyes');
+  applySectionTitle('section-ai-with-me', 'sectionAiWithMe');
+  applySectionTitle('section-our-philosophy', 'sectionOurPhilosophy');
+  applySectionTitle('section-our-journey', 'sectionOurJourney');
+  applySectionTitle('section-our-milestones', 'sectionOurMilestones');
+  setText('section-ai-today', t('sectionAiToday'));
+  if (appConfig.narrator?.name) setText('narrator-name', appConfig.narrator.name);
+  document.querySelectorAll('[data-loading]').forEach((el) => { el.textContent = t('loading'); });
+}
+
+function journeyPollMs() {
+  const ms = Number(appConfig.pollIntervalMs);
+  return Number.isFinite(ms) && ms >= MIN_POLL_MS ? ms : DEFAULT_POLL_MS;
+}
+
+function stopJourneyPolling() {
+  if (journeyTimer) clearInterval(journeyTimer);
+  journeyTimer = null;
+}
+
+function startJourneyPolling() {
+  stopJourneyPolling();
+  journeyTimer = setInterval(loadJourney, journeyPollMs());
+}
+
+// Hidden tab: no journey polling. Visible again: refresh stats and journey now,
+// and pick up the new day's mood/voice after the refresh hour (cached answers
+// are instant).
+function onVisibilityChange() {
+  if (document.visibilityState === 'hidden') {
+    stopJourneyPolling();
+    return;
+  }
+  loadStats();
+  loadJourney();
+  startJourneyPolling();
+  SECTIONS.filter((s) => VISIBLE_REFRESH_PATHS.includes(s.path) || pendingPolls.has(s.path)).forEach((s) => loadGenerated(s));
+  refreshMetaTimes();
+}
+
+function startClock() {
+  const clock = $('header-clock');
+  if (new URLSearchParams(location.search).has('screenshot')) {
+    clock.textContent = '00:00:00';
+    return;
+  }
+  const tick = () => {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    clock.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+async function init() {
+  startClock();
+  await loadConfig();
+  applyConfig();
+  watchDecorSize();
+  watchTypeRows();
+  $('agent-filter').addEventListener('click', onAgentChipClick);
+  loadStats();
+  loadJourney();
+  SECTIONS.forEach((section) => loadGenerated(section));
+  if (document.visibilityState !== 'hidden') startJourneyPolling();
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  setInterval(() => { if (document.visibilityState !== 'hidden') refreshMetaTimes(); }, META_REFRESH_MS);
+}
+
+init();
+</script>
+
+</body>
+</html>
