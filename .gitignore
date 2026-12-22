@@ -1,0 +1,12 @@
+node_modules/
+config.json
+config.json.bak-*
+cache/
+logs/
+*.log
+.DS_Store
+.env
+.idea/
+.scratch/
+.claude/settings.local.json
+docs/superpowers/

@@ -1,0 +1,26 @@
+{
+  "name": "ai-with-me",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local Journey page for your work with AI coding agents: what each one did, and how one of them sees it.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "bun run server.js",
+    "dev": "bun --watch server.js",
+    "test": "bun test",
+    "demo": "bun test/support/demo-server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mysoul7306/ai-with-me.git"
+  },
+  "author": "rok_root",
+  "license": "MIT",
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

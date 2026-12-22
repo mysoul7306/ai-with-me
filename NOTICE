@@ -1,0 +1,15 @@
+ai-with-me
+Copyright (c) 2026 rok_root
+Licensed under the MIT License (see LICENSE).
+
+Third-party notices
+
+This product reads data from claude-mem, a memory plugin for AI coding
+agents by @thedotmack (https://github.com/thedotmack/claude-mem).
+claude-mem provides the session memory database that powers this page's
+journey and statistics. It is not bundled; you install it yourself.
+
+This product redistributes the following fonts in public/fonts/,
+each licensed under the SIL Open Font License 1.1 (see public/fonts/OFL.txt):
+- Noto Sans KR, Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+- JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono).

@@ -1,0 +1,31 @@
+{
+  "userName": "your-name",
+  "role": "Your Role",
+  "avatar": "🧑‍💻",
+  "port": 3000,
+  "host": "127.0.0.1",
+  "accentColor": "#419BFF",
+  "language": "en",
+  "journey": {
+    "historyLimit": 20,
+    "excludedProjectNames": ["observer-sessions"],
+    "weekStartDay": 1,
+    "agents": []
+  },
+  "generator": {
+    "cli": "claude",
+    "timeoutMs": 120000,
+    "maxConcurrent": 2,
+    "includeUserContext": true
+  },
+  "claudeMem": {
+    "disableReadCache": false,
+    "logPruner": {
+      "enabled": false,
+      "retentionDays": 7
+    }
+  },
+  "logs": {
+    "monthlyTruncate": false
+  }
+}
